@@ -197,6 +197,13 @@ function lastMeetingDay(dia) {
   d.setDate(d.getDate() - ((d.getDay() - w + 7) % 7));
   return localISO(d);
 }
+// Inicio de la semana de reportes: el viernes más reciente a las 5:00 AM. Antes de esa hora sigue contando la semana anterior.
+function weekStartISO() {
+  const now = new Date(); const d = new Date(now); d.setHours(5, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() - 5 + 7) % 7));
+  if (d > now) d.setDate(d.getDate() - 7);
+  return localISO(d);
+}
 const fmtFecha = (iso, withDay = true) => { const [y, m, d] = iso.split("-").map(Number); const dt = new Date(y, m - 1, d); return (withDay ? DIAS[dt.getDay()] + " " : "") + d + " de " + MESES[m - 1] + (y !== new Date().getFullYear() ? " de " + y : ""); };
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const plural = (n, a, b) => n + " " + (n === 1 ? a : b);
@@ -484,10 +491,12 @@ async function home() {
       } catch {}
     }
   }
-  const last = await Promise.all(cells.map((c) => store.meetings(c.id, 1).then((r) => r[0] || null).catch(() => null)));
+  const ws = weekStartISO();
+  const last = await Promise.all(cells.map((c) => store.meetings(c.id, 1).then((r) => (r[0] && r[0].fecha >= ws ? r[0] : null)).catch(() => null)));
+  const nMem = await Promise.all(cells.map((c) => store.members(c.id).then((r) => r.length).catch(() => 0)));
   const totP = last.reduce((s, m) => s + (m?.presentes || 0), 0);
   const totI = last.reduce((s, m) => s + (m?.invitados || 0), 0);
-  const totM = last.reduce((s, m) => s + (m?.total || 0), 0);
+  const totM = nMem.reduce((s, n) => s + n, 0);
   app.innerHTML = `
     <div><h2>Todas las células <span class="live" title="Se actualiza solo cuando un líder guarda">● En vivo</span></h2>
       <p class="sub">${readOnly() ? "Aquí ves los reportes de todas las células. Toca una para ver su historial." : "Toca una célula para pasar asistencia o ver su historial."}</p></div>
@@ -495,7 +504,7 @@ async function home() {
       <div class="stat ok"><b>${totP}</b><span>Presentes</span></div>
       <div class="stat"><b>${totM}</b><span>Miembros</span></div>
       <div class="stat"><b>${totI}</b><span>Invitados</span></div></div>
-      <p class="sub" style="margin-top:-6px">Suma de la última reunión de cada célula.</p>
+      <p class="sub" style="margin-top:-6px">Reuniones de esta semana (desde el ${esc(fmtFecha(ws))}). Se reinicia cada viernes a las 5:00 AM.</p>
       <button class="btn wa" id="wa" type="button">Enviar resumen por WhatsApp</button>` : ""}
     <div class="cells" id="cells"></div>
     ${me.rol === "admin" ? `<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" id="newcell" type="button">+ Nueva célula</button><button class="btn" id="users" type="button">Usuarios y claves</button><button class="btn primary" id="respaldo" type="button">Descargar respaldo (PDF)</button><button class="btn" id="actividad" type="button">Actividad y seguridad</button></div>` : ""}`;
@@ -510,7 +519,7 @@ async function home() {
     b.type = "button"; b.className = "card cell-card";
     b.innerHTML = `<h3>${esc(c.nombre)}</h3>
       <div class="meta">${c.lider ? "Líder: " + esc(c.lider) : "Sin líder asignado"}${c.dia ? " · " + esc(c.dia) : ""}${c.hora ? " " + esc(c.hora) : ""}</div>
-      ${m ? `<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="meta"><b style="color:var(--fg)">${m.presentes} de ${m.total}</b> presentes · ${plural(m.invitados || 0, "invitado", "invitados")} · ofrenda ${money(m.ofrenda)} · ${esc(fmtFecha(m.fecha, false))}</div>` : `<div class="meta">Sin reuniones registradas</div>`}`;
+      ${m ? `<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="meta"><b style="color:var(--fg)">${m.presentes} de ${m.total}</b> presentes · ${plural(m.invitados || 0, "invitado", "invitados")} · ofrenda ${money(m.ofrenda)} · ${esc(fmtFecha(m.fecha, false))}</div>` : `<div class="bar" aria-hidden="true"><i style="width:0%"></i></div><div class="meta">Sin reporte esta semana</div>`}`;
     b.onclick = () => openCell(c);
     box.appendChild(b);
   });
@@ -578,8 +587,7 @@ async function descargarRespaldo(cells) {
 async function resumen(cells) {
   const btn = $("#wa"); btn.disabled = true; btn.textContent = "Preparando resumen…";
   try {
-    const start = new Date(); start.setDate(start.getDate() - 6);
-    const desde = localISO(start), hoy = todayISO();
+    const desde = weekStartISO(), hoy = todayISO();
     const data = await Promise.all(cells.map(async (c) => ({ c, ms: await store.meetings(c.id, 3), mem: await store.members(c.id) })));
     let P = 0, T = 0, I = 0, O = 0, rep = 0;
     const lines = [], faltas = [], pet = [];
