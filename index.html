@@ -146,6 +146,57 @@ a.btn { text-decoration: none; } a.btn:not(.wa) { color: var(--fg); }
 .top .who b { font-weight: 700; }
 .top .who { max-width: 42%; }
 @media (max-width: 480px) { .top p { display: none; } .top h1 { font-size: 1.1rem; } }
+/* ---------- entrada (antes de entrar) */
+.verso { display: none; }
+.entrando { --ent-borde: #7d90b3; --ent-av: #e1ebf8; --ent-av-fg: #12367e; --ent-link: #1d4fae; }
+@media (prefers-color-scheme: dark) { .entrando { --ent-borde: #6780b3; --ent-av: #1b3569; --ent-av-fg: #dbe8ff; --ent-link: #a9c6ff; } }
+.entrando .top { border-bottom: 3px solid var(--gold); }
+.entrando .top .wrap { width: 100%; }
+.entrando .top .logo { width: 58px; height: 58px; }
+.entrando .top h1 { font-size: 1.35rem; }
+.entrando .top p { display: block; font: 400 .85rem/1.4 var(--f-body); opacity: 1; color: #d5e2f8; }
+.ent { width: 100%; max-width: 440px; margin: 0 auto; padding-top: 10px; display: grid; gap: 18px; font-size: 1rem; }
+.ent h2 { font-size: 1.75rem; line-height: 1.2; }
+.ent .sub { font-size: 1rem; margin-top: 6px; }
+.ent-buscar { width: 100%; min-height: 52px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--ent-borde); background: var(--surface); font-size: 1rem; }
+.ent-buscar::placeholder { color: var(--muted); opacity: 1; }
+.ent-lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); }
+.ent-lista li + li { border-top: 1px solid var(--line); }
+.ent-persona { width: 100%; min-height: 72px; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 0; background: none; text-align: left; cursor: pointer; }
+.ent-persona:hover { background: color-mix(in srgb, var(--ent-av) 45%, var(--surface)); }
+.ent-persona:focus-visible { outline-offset: -3px; border-radius: 14px; }
+.ent-persona span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ent-persona b { display: block; font-size: 1.1rem; font-weight: 600; line-height: 1.3; }
+.ent-persona small { font-size: .92rem; color: var(--muted); }
+.ent-persona svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
+.ent-av { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--ent-av); color: var(--ent-av-fg); font: 700 1.05rem/1 var(--f-body); }
+.ent-quien { display: flex; align-items: center; gap: 16px; }
+.ent-quien .ent-av { width: 68px; height: 68px; font-size: 1.5rem; }
+.ent-quien .sub { margin-top: 2px; }
+.ent form { display: grid; gap: 18px; }
+.ent-campo { display: grid; gap: 7px; }
+.ent-campo label { font-weight: 600; }
+.ent-campo input { width: 100%; min-height: 56px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--ent-borde); background: var(--surface); font-size: 1.1rem; }
+.ent-clave { position: relative; }
+.ent-clave input { padding-right: 104px; }
+.ent-clave button { position: absolute; right: 6px; top: 6px; height: 44px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--ent-av); color: var(--ent-av-fg); font-weight: 600; cursor: pointer; }
+.ent-entrar { min-height: 56px; border: 0; border-radius: 12px; background: var(--navy-2); color: #fff; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+.ent-entrar:disabled { opacity: .7; cursor: default; }
+.ent-enlace { justify-self: center; min-height: 48px; padding: 8px 14px; border: 0; background: none; color: var(--ent-link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ent-error { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--no-bg); color: var(--no); font-weight: 600; }
+@media (min-width: 900px) {
+  .entrando { display: grid; grid-template-columns: minmax(360px, 5fr) 7fr; grid-template-rows: auto 1fr; }
+  .entrando .top { grid-column: 1; grid-row: 1 / 3; display: grid; align-content: center; border-bottom: 0; border-right: 4px solid var(--gold); }
+  .entrando .top .wrap { flex-direction: column; align-items: flex-start; gap: 24px; margin: 0; padding: 48px clamp(36px, 5vw, 80px); }
+  .entrando .top .logo { width: 124px; height: 124px; box-shadow: 0 0 0 5px rgba(255,255,255,.92); }
+  .entrando .top h1 { font-size: 2.5rem; }
+  .entrando .top p { font-size: 1.05rem; margin-top: 8px; }
+  .entrando .verso { display: block; margin: 0; max-width: 34ch; font: italic 500 1.12rem/1.6 var(--f-display); color: #e6eefb; }
+  .entrando .verso cite { display: block; margin-top: 8px; font: 600 .92rem var(--f-body); color: #f0cf7e; }
+  .entrando .demo { grid-column: 2; grid-row: 1; }
+  .entrando main { grid-column: 2; grid-row: 2; display: grid; align-content: center; }
+  .entrando main .wrap { width: 100%; padding-block: 48px; }
+}
 </style>
 </head>
 <body>
@@ -156,6 +207,7 @@ a.btn { text-decoration: none; } a.btn:not(.wa) { color: var(--fg); }
       <h1>Células Bethesda</h1>
       <p>Iglesia Cristiana Bethesda · Pastor Nery y Marlin Aldana</p>
     </div>
+    <blockquote class="verso">“Y perseverando unánimes cada día en el templo, y partiendo el pan en las casas...”<cite>Hechos 2:46</cite></blockquote>
     <div class="who" id="who" hidden><div id="who-name"></div><button id="logout" type="button">Salir</button></div>
   </div>
 </header>
@@ -197,6 +249,23 @@ function lastMeetingDay(dia) {
   d.setDate(d.getDate() - ((d.getDay() - w + 7) % 7));
   return localISO(d);
 }
+// Hora de la reunión en minutos ("8:00 PM" → 1200). Si no se entiende, null.
+function minutosDe(hora) {
+  const m = String(hora || "").toLowerCase().replace(/[\s.]/g, "").match(/^(\d{1,2})(?::(\d{2}))?([ap])m?$|^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  if (m[4] !== undefined) { const h = Number(m[4]); return h >= 12 && h < 24 ? h * 60 + Number(m[5]) : null; }
+  const h = Number(m[1]); if (h < 1 || h > 12) return null;
+  return ((h % 12) + (m[3] === "p" ? 12 : 0)) * 60 + Number(m[2] || 0);
+}
+// Fecha con la que abre la célula. El día de la reunión, hasta una hora antes de empezar, lo pendiente es la reunión pasada.
+async function fechaInicial(c) {
+  const f = lastMeetingDay(c.dia), min = minutosDe(c.hora), now = new Date();
+  if (f !== todayISO() || min === null || now.getHours() * 60 + now.getMinutes() >= min - 60) return f;
+  const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - 7);
+  const pasada = localISO(d);
+  if (readOnly()) return pasada;
+  try { return (await store.meeting(c.id, pasada)) ? f : pasada; } catch { return f; }
+}
 // Inicio de la semana de reportes: el viernes más reciente a las 5:00 AM. Antes de esa hora sigue contando la semana anterior.
 function weekStartISO() {
   const now = new Date(); const d = new Date(now); d.setHours(5, 0, 0, 0);
@@ -210,7 +279,11 @@ const plural = (n, a, b) => n + " " + (n === 1 ? a : b);
 const byName = (a, b) => (a.nombre || "").localeCompare(b.nombre || "", "es");
 const normUser = (u) => String(u || "").trim().toLowerCase().replace(/\s+/g, "");
 const USER_RE = /^[a-z0-9._-]{3,30}$/;
-const ROLES = { admin: "Administrador", pastor: "Pastor (solo ver)", lider: "Líder de célula", maestro: "Maestro de discipulado" };
+const ROLES = { admin: "Administrador", pastor: "Pastor (solo ver)", lider: "Líder de célula", maestro: "Maestro de discipulado", director_alab: "Director de alabanza", voz: "Vocalista (alabanza)" };
+const AYUDA_ROL = {
+  admin: "El administrador puede crear células, usuarios y claves.", pastor: "El pastor ve todas las células y sus reportes, pero no puede cambiar nada.", lider: "El líder solo ve y llena su propia célula.",
+  maestro: "El maestro entra en la página de discipulado y solo maneja su nivel.", director_alab: "Entra en la página de alabanza y arma las listas. No entra en células.", voz: "Entra en la página de alabanza y propone canciones. No entra en células.",
+};
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
 async function hashOf(usuario, clave) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bethesda|" + usuario + "|" + clave));
@@ -231,6 +304,13 @@ function summarize(m, members) {
   const vals = Object.entries(m.asistencia || {}).filter(([k]) => ids.has(k)).map(([, v]) => v);
   return { ...m, presentes: vals.filter((v) => v === "p").length, ausentes: vals.filter((v) => v === "a").length, total: members.length, actualizado: new Date().toISOString() };
 }
+
+// Lista de la entrada. Es PÚBLICA: solo lleva usuario, nombre y célula de cada líder.
+const mayus = (t) => String(t || "").trim().replace(/\S+/g, (w, i) => (i && /^(y|e|de|del|la|las|los)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)));
+function cleanEntrada(l) {
+  return (Array.isArray(l) ? l : []).filter((x) => x && USER_RE.test(String(x.usuario || ""))).map((x) => ({ usuario: String(x.usuario), nombre: mayus(x.nombre || x.usuario).slice(0, 60), celula: mayus(x.celula).slice(0, 80) })).sort(byName);
+}
+const listaEntrada = (users, cells) => cleanEntrada(users.filter((u) => u.rol === "lider" && cells.some((c) => c.id === u.celula)).map((u) => ({ usuario: u.usuario, nombre: u.nombre, celula: cells.find((c) => c.id === u.celula).nombre })));
 
 /* ------------------------------------------------------------------ datos: modo de prueba (este teléfono) */
 function demoStore() {
@@ -258,12 +338,14 @@ function demoStore() {
   return {
     mode: "demo",
     async needsSetup() { return false; },
+    async entrada() { return listaEntrada(Object.entries(s.users).map(([u, d]) => ({ ...d, usuario: u })), Object.values(s.cells)); },
+    async guardarEntrada() {},
     async login(usuario, clave) { const u = normUser(usuario); const d = s.users[u]; if (!d || d.clave !== clave) throw { code: "bad-login" }; try { localStorage.setItem(SKEY, u); } catch {} me = asMe(u); return me; },
     async current() { let u = null; try { u = localStorage.getItem(SKEY); } catch {} me = u ? asMe(u) : null; return me; },
     async signOut() { try { localStorage.removeItem(SKEY); } catch {} me = null; },
     async log() {},
     async actividad() { return []; },
-    async users() { return Object.entries(s.users).map(([u, d]) => ({ usuario: u, nombre: d.nombre, rol: d.rol, celula: d.celula || "" })).sort(byName); },
+    async users() { return Object.entries(s.users).map(([u, d]) => ({ usuario: u, nombre: d.nombre, rol: d.rol, celula: d.celula || "", nivel: d.nivel })).sort(byName); },
     async saveUser(u, clave, isNew) {
       if (isNew && s.users[u.usuario]) throw { code: "exists" };
       const prev = s.users[u.usuario] || {};
@@ -303,6 +385,8 @@ async function firebaseStore(cfg) {
   const store = {
     mode: "firebase",
     async needsSetup() { await ensureAnon(); const c = await F.getDoc(D("config", "estado")); return !c.exists(); },
+    async entrada() { await ensureAnon(); const d = await F.getDoc(D("config", "entrada")); return cleanEntrada(d.exists() ? d.data().lideres : []); },
+    async guardarEntrada(lideres) { await F.setDoc(D("config", "entrada"), { lideres }); },
     async setupAdmin(nombre, clave) {
       await ensureAnon();
       const b = F.writeBatch(db);
@@ -357,6 +441,7 @@ async function firebaseStore(cfg) {
     async saveUser(u, clave, isNew) {
       if (isNew) { const ex = await F.getDoc(D("usuarios", u.usuario)); if (ex.exists()) throw { code: "exists" }; }
       const body = { nombre: u.nombre, rol: u.rol, celula: u.rol === "lider" ? u.celula : "" };
+      if (u.rol === "maestro") body.nivel = u.nivel;
       if (clave) body.hash = await hashOf(u.usuario, clave);
       await F.setDoc(D("usuarios", u.usuario), body, { merge: true });
       await store.log(isNew ? "usuario_creado" : clave ? "clave_cambiada" : "usuario_editado", me ? me.usuario : "", u.usuario);
@@ -419,6 +504,8 @@ async function boot() {
 }
 
 function start() {
+  document.body.classList.remove("entrando");
+  borradores.clear(); entradaAlDia = false;
   $("#who").hidden = false;
   $("#who-name").innerHTML = `<b>${esc(me.nombre)}</b><br>${esc(ROLES[me.rol] || "")}`;
   $("#logout").onclick = async () => { stopWatch(); await store.signOut(); me = null; $("#who").hidden = true; showLogin(); };
@@ -426,26 +513,80 @@ function start() {
   home();
 }
 
-function showLogin(msg) {
+/* ---------- entrada: el líder toca su nombre y escribe solo su clave. Si la lista no se puede leer, se entra con usuario y clave. */
+const RECUERDO = "celulas-lider";
+const recordar = (u) => { try { if (u) localStorage.setItem(RECUERDO, u); else localStorage.removeItem(RECUERDO); } catch {} };
+const sinAcentos = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+const inicial = (n) => esc([...String(n)][0] || "");
+async function showLogin(msg) {
   stopWatch(); savebar.hide();
-  app.innerHTML = `<div class="login"><form class="card" id="lf" novalidate>
-    <h2>Entrar</h2>
-    <p class="sub">Escribe el usuario y la clave que te dio el administrador.</p>
-    <div class="field" style="width:100%;text-align:left"><label for="l-user">Usuario</label><input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ej. daniel"></div>
-    <div class="field" style="width:100%;text-align:left"><label for="l-pass">Clave</label><input id="l-pass" type="password" autocomplete="current-password" placeholder="Tu clave"></div>
-    <label class="sub" style="display:flex;gap:6px;align-items:center;justify-self:start;margin:0"><input type="checkbox" id="l-show"> Mostrar clave</label>
-    <button class="btn primary" type="submit" style="width:100%">Entrar</button>
-    <p class="err" id="l-err" ${msg ? "" : "hidden"}>${esc(msg || "")}</p>
-    ${store.mode === "demo" ? `<div class="hint">Modo de prueba: <b>prueba-lider</b>, <b>prueba-pastor</b> o <b>prueba-admin</b>, clave prueba1234</div>` : ""}
-  </form></div>`;
-  $("#l-show").onchange = (e) => ($("#l-pass").type = e.target.checked ? "text" : "password");
-  setTimeout(() => $("#l-user").focus(), 30);
+  document.body.classList.add("entrando");
+  app.innerHTML = `<div class="empty"><div class="spinner"></div>Cargando…</div>`;
+  let lideres = [], u = null;
+  try { lideres = await store.entrada(); } catch {}
+  try { u = localStorage.getItem(RECUERDO); } catch {}
+  const l = lideres.find((x) => x.usuario === u);
+  if (l) loginClave(l, lideres, msg, true); else if (lideres.length && !msg) loginLista(lideres); else loginClave(null, lideres, msg);
+}
+
+function loginLista(lideres) {
+  app.innerHTML = `<div class="ent">
+    <div><h2>¿Quién eres?</h2><p class="sub">Toca tu nombre para entrar.</p></div>
+    <input class="ent-buscar" id="l-buscar" type="search" autocomplete="off" aria-label="Buscar tu nombre o tu célula" placeholder="Buscar tu nombre o tu célula">
+    <div id="l-res"></div>
+    <button class="ent-enlace" type="button" id="l-otro">Soy pastor o administrador</button></div>`;
+  const pintar = () => {
+    const q = sinAcentos($("#l-buscar").value), xs = lideres.filter((l) => sinAcentos(l.nombre + " " + l.celula).includes(q));
+    $("#l-res").innerHTML = xs.length
+      ? `<ul class="ent-lista">${xs.map((l) => `<li><button class="ent-persona" type="button" data-i="${lideres.indexOf(l)}"><i class="ent-av" aria-hidden="true">${inicial(l.nombre)}</i><span><b>${esc(l.nombre)}</b><small>${esc(l.celula)}</small></span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5"/></svg></button></li>`).join("")}</ul>`
+      : `<div class="empty" role="status"><strong>No encontramos ese nombre</strong>Prueba con otra palabra o avísale al administrador.</div>`;
+    app.querySelectorAll(".ent-persona").forEach((b) => (b.onclick = () => loginClave(lideres[Number(b.dataset.i)], lideres)));
+  };
+  $("#l-buscar").oninput = pintar;
+  $("#l-otro").onclick = () => loginClave(null, lideres);
+  pintar();
+}
+
+function loginClave(l, lideres, msg, vuelve) {
+  const nombre = l ? l.nombre.split(/ (?:y|&) /).map((n) => n.split(" ")[0]).join(" y ") : "";
+  app.innerHTML = `<div class="ent">
+    ${l ? `<div class="ent-quien"><i class="ent-av" aria-hidden="true">${inicial(l.nombre)}</i><div><h2>${vuelve ? "Hola de nuevo" : "Hola"}, ${esc(nombre)}</h2><p class="sub">${esc(l.celula)}</p></div></div>`
+        : `<div><h2>${lideres.length ? "Pastor o administrador" : "Entrar"}</h2><p class="sub">Escribe tu usuario y tu clave.</p></div>`}
+    <form id="lf" novalidate>
+      ${l ? `<input id="l-user" type="text" autocomplete="username" value="${esc(l.usuario)}" readonly hidden>` : `<div class="ent-campo"><label for="l-user">Usuario</label><input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false"></div>`}
+      <div class="ent-campo"><label for="l-pass">Tu clave</label><div class="ent-clave"><input id="l-pass" type="password" autocomplete="current-password" aria-describedby="l-err"><button type="button" id="l-show" aria-pressed="false">Mostrar</button></div></div>
+      <p class="ent-error" id="l-err" role="alert" ${msg ? "" : "hidden"}>${esc(msg || "")}</p>
+      <button class="ent-entrar" type="submit">Entrar</button>
+    </form>
+    ${lideres.length ? `<button class="ent-enlace" type="button" id="l-volver">${l ? (nombre.includes(" y ") ? "No somos " : "No soy ") + esc(nombre) : "Volver a la lista"}</button>` : ""}
+    ${store.mode === "demo" ? `<div class="hint">Modo de prueba: <b>prueba-lider</b>, <b>prueba-pastor</b> o <b>prueba-admin</b>, clave prueba1234</div>` : ""}</div>`;
+  const pass = $("#l-pass"), user = $("#l-user");
+  $("#l-show").onclick = () => { const ver = pass.type === "password"; pass.type = ver ? "text" : "password"; $("#l-show").textContent = ver ? "Ocultar" : "Mostrar"; $("#l-show").setAttribute("aria-pressed", ver); pass.focus(); };
+  if ($("#l-volver")) $("#l-volver").onclick = () => { if (l) recordar(null); loginLista(lideres); };
+  setTimeout(() => { const x = l ? pass : user; if (x.isConnected) x.focus(); }, 30);
   $("#lf").onsubmit = async (e) => {
     e.preventDefault();
-    const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Entrando…";
-    try { me = await store.login($("#l-user").value, $("#l-pass").value); start(); }
-    catch (err) { $("#l-err").textContent = errMsg(err); $("#l-err").hidden = false; btn.disabled = false; btn.textContent = "Entrar"; }
+    const btn = $(".ent-entrar"), falla = (t) => { $("#l-err").textContent = t; $("#l-err").hidden = false; btn.disabled = false; btn.textContent = "Entrar"; };
+    if (!user.value.trim()) { falla("Escribe tu usuario."); user.focus(); return; }
+    if (!pass.value) { falla("Escribe tu clave."); pass.focus(); return; }
+    btn.disabled = true; btn.textContent = "Entrando…";
+    try { me = await store.login(user.value, pass.value); recordar(l ? l.usuario : null); start(); }
+    catch (err) { falla(l && err?.code === "bad-login" ? "La clave no es correcta. Inténtalo de nuevo." : errMsg(err)); }
   };
+}
+
+// El administrador mantiene al día la lista pública de la entrada. Solo escribe si algo cambió y nunca toca células ni reuniones.
+let entradaAlDia = false;
+async function syncEntrada(cells) {
+  if (entradaAlDia) return;
+  try {
+    const nueva = listaEntrada(await store.users(), cells);
+    const actual = await store.entrada();
+    if (JSON.stringify(nueva) !== JSON.stringify(actual)) await store.guardarEntrada(nueva);
+    entradaAlDia = true;
+  } catch {
+    if (state.view === "home" && !$("#aviso-entrada")) $("#cells").insertAdjacentHTML("beforebegin", `<div class="notice" id="aviso-entrada"><span>La entrada con los nombres de los líderes todavía no está activa. Falta publicar su regla en Firebase.</span></div>`);
+  }
 }
 
 function showSetup() {
@@ -524,7 +665,7 @@ async function home() {
     box.appendChild(b);
   });
   if ($("#wa")) $("#wa").onclick = () => resumen(cells);
-  if (me.rol === "admin") { $("#newcell").onclick = () => cellForm(null); $("#users").onclick = usersView; $("#respaldo").onclick = () => descargarRespaldo(cells); $("#actividad").onclick = actividadView; }
+  if (me.rol === "admin") { $("#newcell").onclick = () => cellForm(null); $("#users").onclick = usersView; $("#respaldo").onclick = () => descargarRespaldo(cells); $("#actividad").onclick = actividadView; syncEntrada(cells); }
   let t;
   unwatch = store.watch(cells, () => { clearTimeout(t); t = setTimeout(() => { if (state.view === "home") { home(); toast("Nuevo reporte de un líder"); } }, 700); });
 }
@@ -651,7 +792,7 @@ function cellForm(c) {
     const b = document.createElement("button"); b.type = "button"; b.className = "btn danger"; b.textContent = "Borrar célula";
     b.onclick = () => { del.innerHTML = `<div class="inline-confirm"><button type="button" class="btn danger">Sí, borrar todo</button><button type="button" class="btn">No</button></div>`;
       const [y, n] = del.querySelectorAll("button");
-      y.onclick = async () => { try { await store.deleteCell(c.id); close(); toast("Célula borrada"); home(); } catch (e) { err.textContent = errMsg(e); err.hidden = false; } };
+      y.onclick = async () => { try { await store.deleteCell(c.id); entradaAlDia = false; close(); toast("Célula borrada"); home(); } catch (e) { err.textContent = errMsg(e); err.hidden = false; } };
       n.onclick = () => { del.textContent = ""; del.appendChild(b); }; };
     del.appendChild(b);
   }
@@ -660,7 +801,7 @@ function cellForm(c) {
     e.preventDefault();
     const body = { id: c?.id, nombre: $("#c-nombre").value.trim(), lider: $("#c-lider").value.trim(), dia: $("#c-dia").value, hora: $("#c-hora").value.trim(), direccion: $("#c-dir").value.trim() };
     if (!body.nombre) { err.textContent = "Escribe el nombre de la célula."; err.hidden = false; return; }
-    try { const id = await store.saveCell(body); close(); toast(c ? "Célula guardada" : "Célula creada"); if (state.view === "cell") openCell({ ...body, id }); else home(); }
+    try { const id = await store.saveCell(body); entradaAlDia = false; close(); toast(c ? "Célula guardada" : "Célula creada"); if (state.view === "cell") openCell({ ...body, id }); else home(); }
     catch (e2) { err.textContent = errMsg(e2); err.hidden = false; }
   };
 }
@@ -713,6 +854,7 @@ async function usersView() {
   app.innerHTML = `<div class="empty"><div class="spinner"></div></div>`;
   let users, cells;
   try { [users, cells] = await Promise.all([store.users(), store.cells()]); } catch (e) { app.innerHTML = `<div class="empty"><strong>No se pudo cargar</strong>${esc(errMsg(e))}</div>`; return; }
+  syncEntrada(cells);
   const cname = (id) => cells.find((c) => c.id === id)?.nombre || "Sin célula";
   app.innerHTML = `<div><button class="back" id="back" type="button">‹ Células</button>
       <h2 style="margin-top:6px">Usuarios y claves</h2>
@@ -742,6 +884,7 @@ function userForm(u, cells) {
     <div class="row2">
       <div class="field"><label for="u-rol">Tipo de acceso</label><select id="u-rol">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${(u?.rol || "lider") === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <div class="field" id="u-cel-f"><label for="u-cel">Célula</label><select id="u-cel"><option value="">— Escoge —</option>${cells.map((c) => `<option value="${esc(c.id)}" ${u?.celula === c.id ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></div>
+      <div class="field" id="u-niv-f"><label for="u-niv">Nivel que enseña</label><select id="u-niv">${[2, 3].map((n) => `<option value="${n}" ${Number(u?.nivel || 2) === n ? "selected" : ""}>Nivel ${n}</option>`).join("")}</select></div>
     </div>
     <p class="sub" id="u-help" style="margin:0"></p>
     <p class="err" hidden></p>
@@ -754,8 +897,8 @@ function userForm(u, cells) {
   f.querySelector("[data-x]").onclick = close;
   const syncRol = () => {
     const r = $("#u-rol").value;
-    $("#u-cel-f").hidden = r !== "lider";
-    $("#u-help").textContent = r === "lider" ? "El líder solo ve y llena su propia célula." : r === "pastor" ? "El pastor ve todas las células y sus reportes, pero no puede cambiar nada." : "El administrador puede crear células, usuarios y claves.";
+    $("#u-cel-f").hidden = r !== "lider"; $("#u-niv-f").hidden = r !== "maestro";
+    $("#u-help").textContent = AYUDA_ROL[r] || "";
   };
   $("#u-rol").onchange = syncRol; syncRol();
   if (!isNew && u.usuario !== me.usuario) {
@@ -763,14 +906,14 @@ function userForm(u, cells) {
     const b = document.createElement("button"); b.type = "button"; b.className = "btn danger"; b.textContent = "Borrar usuario";
     b.onclick = () => { del.innerHTML = `<div class="inline-confirm"><button type="button" class="btn danger">Sí, borrar</button><button type="button" class="btn">No</button></div>`;
       const [y, n] = del.querySelectorAll("button");
-      y.onclick = async () => { try { await store.deleteUser(u.usuario); close(); toast("Usuario borrado"); usersView(); } catch (e) { err.textContent = errMsg(e); err.hidden = false; } };
+      y.onclick = async () => { try { await store.deleteUser(u.usuario); entradaAlDia = false; close(); toast("Usuario borrado"); usersView(); } catch (e) { err.textContent = errMsg(e); err.hidden = false; } };
       n.onclick = () => { del.textContent = ""; del.appendChild(b); }; };
     del.appendChild(b);
   }
   setTimeout(() => $("#u-nombre").focus(), 30);
   f.onsubmit = async (e) => {
     e.preventDefault();
-    const body = { usuario: isNew ? normUser($("#u-user").value) : u.usuario, nombre: $("#u-nombre").value.trim(), rol: $("#u-rol").value, celula: $("#u-cel").value };
+    const body = { usuario: isNew ? normUser($("#u-user").value) : u.usuario, nombre: $("#u-nombre").value.trim(), rol: $("#u-rol").value, celula: $("#u-cel").value, nivel: Number($("#u-niv").value) };
     const clave = $("#u-pass").value;
     const fail = (m) => { err.textContent = m; err.hidden = false; };
     if (!body.nombre) return fail("Escribe el nombre de la persona.");
@@ -778,16 +921,22 @@ function userForm(u, cells) {
     if ((isNew || clave) && clave.length < 8) return fail("La clave debe tener al menos 8 letras o números. Mejor si mezclas letras y números.");
     if (body.rol === "lider" && !body.celula) return fail("Escoge la célula de este líder.");
     if (!isNew && u.usuario === me.usuario && body.rol !== "admin") return fail("No puedes quitarte el acceso de administrador a ti mismo.");
-    try { await store.saveUser(body, clave, isNew); close(); toast(isNew ? `Usuario ${body.usuario} creado` : "Usuario guardado"); usersView(); }
+    try { await store.saveUser(body, clave, isNew); entradaAlDia = false; close(); toast(isNew ? `Usuario ${body.usuario} creado` : "Usuario guardado"); usersView(); }
     catch (e2) { fail(errMsg(e2)); }
   };
 }
 
 /* ---------- vista de una célula */
-function openCell(c) {
-  stopWatch();
-  state.fecha = lastMeetingDay(c.dia); state.loadSaved = false;
+// Marcas todavía sin guardar, por célula y fecha: no se pierden al cambiar de pestaña o de fecha
+const borradores = new Map();
+addEventListener("beforeunload", (e) => { if (borradores.size) e.preventDefault(); });
+async function openCell(c) {
+  stopWatch(); savebar.hide();
   state.view = "cell"; state.cell = c;
+  app.innerHTML = `<div class="empty"><div class="spinner"></div></div>`;
+  const f = await fechaInicial(c);
+  if (state.view !== "cell" || state.cell !== c) return;
+  state.fecha = f;
   render();
 }
 async function render() {
@@ -840,13 +989,13 @@ async function paneAsistencia() {
     pane.innerHTML = `<div class="empty"><strong>Primero agrega a los miembros</strong>Ve a la pestaña “Miembros” y agrega a las personas de tu célula. Después podrás marcar quién vino.</div>`;
     return;
   }
-  const useSaved = existing && state.loadSaved;
-  const att = { ...(useSaved ? existing.asistencia || {} : {}) };
-  let invitados = useSaved ? existing.invitados || 0 : 0;
-  const prev = useSaved ? existing : null;
+  // Si la reunión ya está guardada se abre con sus datos: nunca vacía, para no reemplazar un reporte bueno
+  const fecha = state.fecha, clave = c.id + "|" + fecha, prev = borradores.get(clave) || existing;
+  const att = { ...(prev?.asistencia || {}) };
+  let invitados = prev?.invitados || 0;
   pane.innerHTML = `<div class="grid">
-    <div class="daterow"><label for="fecha" class="sub" style="margin:0">Reunión del</label><input type="date" id="fecha" value="${state.fecha}" max="${todayISO()}"><span class="dname">${esc(DIAS[new Date(state.fecha + "T12:00").getDay()])}</span>${useSaved ? `<span class="tag">Corrigiendo la guardada</span>` : ""}</div>
-    ${existing && !useSaved ? `<div class="notice"><span>Esta reunión ya tiene asistencia guardada (${plural(existing.presentes, "presente", "presentes")}). Si guardas de nuevo, se reemplaza.</span><button class="btn small" id="loadsaved" type="button">Ver y corregir la guardada</button></div>` : ""}
+    <div class="daterow"><label for="fecha" class="sub" style="margin:0">Reunión del</label><input type="date" id="fecha" value="${state.fecha}" max="${todayISO()}"><span class="dname">${esc(DIAS[new Date(state.fecha + "T12:00").getDay()])}</span><span class="tag" id="estado"></span></div>
+    ${existing ? `<div class="notice"><span>Esta reunión ya está guardada. Lo que cambies aquí la corrige.</span><button class="btn small" id="descartar" type="button" hidden>Descartar mis cambios</button></div>` : ""}
     <div class="stats"><div class="stat ok"><b id="n-p">0</b><span>Presentes</span></div><div class="stat no"><b id="n-a">0</b><span>Ausentes</span></div><div class="stat"><b id="n-s">0</b><span>Sin marcar</span></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="allp" type="button">Todos presentes</button><button class="btn small" id="clear" type="button">Borrar marcas</button></div>
     <div class="att" id="att"></div>
@@ -858,11 +1007,17 @@ async function paneAsistencia() {
       <div class="field"><label for="notas">Peticiones y comentarios</label><textarea id="notas" placeholder="Peticiones de oración, quién está enfermo, etc.">${esc(prev?.notas)}</textarea></div>
     </div></div>`;
   const box = $("#att");
+  const pintarEstado = () => {
+    const sin = borradores.has(clave), t = $("#estado");
+    t.textContent = sin ? "Sin guardar" : "Guardada"; t.hidden = !sin && !existing;
+    if ($("#descartar")) $("#descartar").hidden = !sin;
+  };
+  const anotar = () => { borradores.set(clave, { asistencia: { ...att }, invitados, ofrenda: $("#ofrenda").value, tema: $("#tema").value, notas: $("#notas").value }); pintarEstado(); };
   const counts = () => {
     const v = members.map((m) => att[m.id]);
     const p = v.filter((x) => x === "p").length, a = v.filter((x) => x === "a").length, s = members.length - p - a;
     $("#n-p").textContent = p; $("#n-a").textContent = a; $("#n-s").textContent = s;
-    savebar.show(`${plural(p, "presente", "presentes")} · ${plural(a, "ausente", "ausentes")}${s ? ` · faltan ${s}` : ""}`, useSaved ? "Guardar cambios" : "Guardar asistencia", save);
+    savebar.show(`${plural(p, "presente", "presentes")} · ${plural(a, "ausente", "ausentes")}${s ? ` · faltan ${s}` : ""}`, existing ? "Guardar cambios" : "Guardar asistencia", save);
   };
   const row = (m) => {
     const r = document.createElement("div");
@@ -871,28 +1026,30 @@ async function paneAsistencia() {
     r.innerHTML = `<div class="nm">${esc(m.nombre)}${m.telefono ? `<small>${esc(m.telefono)}</small>` : ""}</div>
       <div class="seg"><button type="button" class="p" aria-pressed="${v === "p"}" aria-label="Presente: ${esc(m.nombre)}">✓<span class="lbl"> Presente</span></button><button type="button" class="a" aria-pressed="${v === "a"}" aria-label="Ausente: ${esc(m.nombre)}">✕<span class="lbl"> Ausente</span></button></div>`;
     const [bp, ba] = r.querySelectorAll("button");
-    const set = (val) => { if (att[m.id] === val) delete att[m.id]; else att[m.id] = val; r.replaceWith(row(m)); counts(); };
+    const set = (val) => { if (att[m.id] === val) delete att[m.id]; else att[m.id] = val; r.replaceWith(row(m)); counts(); anotar(); };
     bp.onclick = () => set("p"); ba.onclick = () => set("a");
     return r;
   };
   const redraw = () => { box.textContent = ""; members.forEach((m) => box.appendChild(row(m))); counts(); };
-  redraw();
-  $("#allp").onclick = () => { members.forEach((m) => (att[m.id] = "p")); redraw(); };
-  $("#clear").onclick = () => { members.forEach((m) => delete att[m.id]); redraw(); };
-  const setInv = (n) => { invitados = Math.max(0, n); $("#inv").textContent = invitados; };
+  redraw(); pintarEstado();
+  $("#allp").onclick = () => { members.forEach((m) => (att[m.id] = "p")); redraw(); anotar(); };
+  $("#clear").onclick = () => { members.forEach((m) => delete att[m.id]); redraw(); anotar(); };
+  ["#ofrenda", "#tema", "#notas"].forEach((s) => ($(s).oninput = anotar));
+  if ($("#descartar")) $("#descartar").onclick = () => { borradores.delete(clave); render(); };
+  const setInv = (n) => { invitados = Math.max(0, n); $("#inv").textContent = invitados; anotar(); };
   $("#invminus").onclick = () => setInv(invitados - 1);
   $("#invplus").onclick = () => setInv(invitados + 1);
-  $("#fecha").onchange = (e) => { if (!e.target.value) return; state.fecha = e.target.value; state.loadSaved = false; render(); };
-  if ($("#loadsaved")) $("#loadsaved").onclick = () => { state.loadSaved = true; render(); };
+  $("#fecha").onchange = (e) => { if (!e.target.value) return; state.fecha = e.target.value; render(); };
   async function save() {
     if (!members.some((m) => att[m.id])) { toast("Marca al menos a una persona"); return; }
     const ofRaw = $("#ofrenda").value.trim().replace(",", ".");
     const ofrenda = ofRaw === "" ? 0 : Math.round(Number(ofRaw) * 100) / 100;
     if (!isFinite(ofrenda) || ofrenda < 0) { toast("Revisa el monto de la ofrenda"); $("#ofrenda").focus(); return; }
     savebar.btn.disabled = true; savebar.btn.textContent = "Guardando…";
-    const data = summarize({ fecha: state.fecha, asistencia: att, invitados, ofrenda, tema: $("#tema").value.trim(), notas: $("#notas").value.trim() }, members);
-    try { await store.saveMeeting(state.cell.id, state.fecha, data); state.loadSaved = false; toast(`Guardado: ${plural(data.presentes, "presente", "presentes")}, ${plural(data.ausentes, "ausente", "ausentes")}`); render(); }
-    catch (e) { toast(errMsg(e)); counts(); }
+    const data = summarize({ fecha, asistencia: att, invitados, ofrenda, tema: $("#tema").value.trim(), notas: $("#notas").value.trim() }, members);
+    const aqui = () => state.view === "cell" && state.cell === c && state.fecha === fecha && state.tab === "asistencia";
+    try { await store.saveMeeting(c.id, fecha, data); borradores.delete(clave); toast(`Guardado: ${plural(data.presentes, "presente", "presentes")}, ${plural(data.ausentes, "ausente", "ausentes")}`); if (aqui()) render(); }
+    catch (e) { toast(errMsg(e)); if (aqui()) counts(); }
   }
 }
 
@@ -971,11 +1128,11 @@ async function paneHistorial() {
     const it = document.createElement("div"); it.className = "item";
     const pct = m.total ? Math.round(m.presentes / m.total * 100) : 0;
     it.innerHTML = `<button type="button" class="grow open" style="all:unset;flex:1;min-width:0;cursor:pointer"><b>${esc(cap(fmtFecha(m.fecha)))}</b><small style="display:block">${plural(m.presentes, "presente", "presentes")} · ${plural(m.ausentes, "ausente", "ausentes")} · ${plural(m.invitados || 0, "invitado", "invitados")} · ofrenda ${money(m.ofrenda)}${m.tema ? " · " + esc(m.tema) : ""}</small></button><span class="pct ${pct >= 70 ? "good" : pct < 50 ? "low" : ""}">${pct}%</span>${me.rol === "admin" ? `<button type="button" class="btn small del" style="color:var(--no)">Borrar</button>` : ""}`;
-    it.querySelector(".open").onclick = () => { state.fecha = m.fecha; state.loadSaved = true; state.tab = "asistencia"; render(); };
+    it.querySelector(".open").onclick = () => { state.fecha = m.fecha; state.tab = "asistencia"; render(); };
     const del = it.querySelector(".del");
     if (del) del.onclick = () => {
       del.textContent = "¿Seguro? Borrar"; del.style.background = "var(--no)"; del.style.color = "#fff";
-      del.onclick = async () => { try { await store.deleteMeeting(state.cell.id, m.fecha); toast("Reunión borrada"); render(); } catch (e) { toast(errMsg(e)); } };
+      del.onclick = async () => { try { await store.deleteMeeting(c.id, m.fecha); borradores.delete(c.id + "|" + m.fecha); toast("Reunión borrada"); render(); } catch (e) { toast(errMsg(e)); } };
     };
     $("#hl").appendChild(it);
   });
