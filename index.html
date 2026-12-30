@@ -143,6 +143,17 @@ h2 { margin: 0; font-family: var(--f-display); font-size: 1.35rem; text-wrap: ba
 a.btn { text-decoration: none; } a.btn:not(.wa) { color: var(--fg); }
 .contact { display: inline-flex; gap: 6px; }
 @media (max-width: 480px) { .item:has(.contact) { flex-wrap: wrap; } .item:has(.contact) .grow { flex-basis: 100%; } }
+.quien { max-width: 460px; width: 100%; margin: 0 auto; display: grid; gap: 14px; }
+.quien h2 { font-size: 1.7rem; }
+.quien .sub { font-size: 1rem; }
+.persona { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 11px 16px; cursor: pointer; box-shadow: var(--shadow); }
+.persona span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.persona b { display: block; font-size: 1.15rem; }
+.persona small { color: var(--muted); font-size: .9rem; }
+.inicial { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--celeste); font: 700 1.15rem var(--f-display); }
+.inicial.grande { width: 76px; height: 76px; font-size: 2rem; }
+.enlace { background: none; border: 0; text-decoration: underline; min-height: 44px; cursor: pointer; font-weight: 600; }
+.login input:not([type="checkbox"]) { min-height: 52px; font-size: 1.1rem; }
 .top .who b { font-weight: 700; }
 .top .who { max-width: 42%; }
 @media (max-width: 480px) { .top p { display: none; } .top h1 { font-size: 1.1rem; } }
@@ -232,6 +243,12 @@ function summarize(m, members) {
   return { ...m, presentes: vals.filter((v) => v === "p").length, ausentes: vals.filter((v) => v === "a").length, total: members.length, actualizado: new Date().toISOString() };
 }
 
+// Lista de la entrada: es pública, así que solo lleva usuario, nombre y célula de cada líder
+function cleanEntrada(l) {
+  return (Array.isArray(l) ? l : []).filter((x) => x && USER_RE.test(String(x.usuario || ""))).map((x) => ({ usuario: String(x.usuario), nombre: String(x.nombre || x.usuario).slice(0, 60), celula: String(x.celula || "").slice(0, 60) })).sort(byName);
+}
+const listaEntrada = (users, cells) => cleanEntrada(users.filter((u) => u.rol === "lider").map((u) => ({ usuario: u.usuario, nombre: u.nombre, celula: cells.find((c) => c.id === u.celula)?.nombre })));
+
 /* ------------------------------------------------------------------ datos: modo de prueba (este teléfono) */
 function demoStore() {
   const KEY = "v2-celulas-bethesda-demo-v4", SKEY = "celulas-bethesda-sesion";
@@ -258,6 +275,8 @@ function demoStore() {
   return {
     mode: "demo",
     async needsSetup() { return false; },
+    async entrada() { return listaEntrada(Object.entries(s.users).map(([u, d]) => ({ ...d, usuario: u })), Object.values(s.cells)); },
+    async guardarEntrada() {},
     async login(usuario, clave) { const u = normUser(usuario); const d = s.users[u]; if (!d || d.clave !== clave) throw { code: "bad-login" }; try { localStorage.setItem(SKEY, u); } catch {} me = asMe(u); return me; },
     async current() { let u = null; try { u = localStorage.getItem(SKEY); } catch {} me = u ? asMe(u) : null; return me; },
     async signOut() { try { localStorage.removeItem(SKEY); } catch {} me = null; },
@@ -303,6 +322,8 @@ async function firebaseStore(cfg) {
   const store = {
     mode: "firebase",
     async needsSetup() { await ensureAnon(); const c = await F.getDoc(D("config", "estado")); return !c.exists(); },
+    async entrada() { const d = await F.getDoc(D("config", "entrada")); return cleanEntrada(d.exists() ? d.data().lideres : []); },
+    async guardarEntrada(lideres) { await F.setDoc(D("config", "entrada"), { lideres }); },
     async setupAdmin(nombre, clave) {
       await ensureAnon();
       const b = F.writeBatch(db);
@@ -426,26 +447,56 @@ function start() {
   home();
 }
 
-function showLogin(msg) {
+// Entrada: si hay lista de líderes se escoge el nombre; si no se puede leer, se entra con usuario y clave
+async function showLogin(msg) {
   stopWatch(); savebar.hide();
+  app.innerHTML = `<div class="empty"><div class="spinner"></div>Cargando…</div>`;
+  let lideres = [];
+  try { lideres = await store.entrada(); } catch {}
+  if (lideres.length && !msg) loginNombres(lideres); else loginClave(null, lideres, msg);
+}
+
+function loginNombres(lideres) {
+  app.innerHTML = `<div class="quien"><div><h2>¿Quién eres?</h2><p class="sub">Toca tu nombre para entrar.</p></div>
+    ${lideres.map((l, i) => `<button class="persona" type="button" data-i="${i}"><i class="inicial" aria-hidden="true">${esc([...l.nombre][0].toUpperCase())}</i><span><b>${esc(l.nombre)}</b>${l.celula ? `<small>${esc(l.celula)}</small>` : ""}</span></button>`).join("")}
+    <button class="enlace" type="button" id="l-otro">No soy líder: entrar con usuario</button></div>`;
+  app.querySelectorAll(".persona").forEach((b) => (b.onclick = () => loginClave(lideres[Number(b.dataset.i)], lideres)));
+  $("#l-otro").onclick = () => loginClave(null, lideres);
+}
+
+function loginClave(lider, lideres, msg) {
   app.innerHTML = `<div class="login"><form class="card" id="lf" novalidate>
-    <h2>Entrar</h2>
+    ${lider ? `<i class="inicial grande" aria-hidden="true">${esc([...lider.nombre][0].toUpperCase())}</i>
+    <div><h2>Hola, ${esc(lider.nombre)}</h2><p class="sub">${esc(lider.celula)}</p></div>
+    <input id="l-user" type="text" autocomplete="username" value="${esc(lider.usuario)}" hidden>` : `<h2>Entrar</h2>
     <p class="sub">Escribe el usuario y la clave que te dio el administrador.</p>
-    <div class="field" style="width:100%;text-align:left"><label for="l-user">Usuario</label><input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ej. daniel"></div>
+    <div class="field" style="width:100%;text-align:left"><label for="l-user">Usuario</label><input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ej. daniel"></div>`}
     <div class="field" style="width:100%;text-align:left"><label for="l-pass">Clave</label><input id="l-pass" type="password" autocomplete="current-password" placeholder="Tu clave"></div>
-    <label class="sub" style="display:flex;gap:6px;align-items:center;justify-self:start;margin:0"><input type="checkbox" id="l-show"> Mostrar clave</label>
-    <button class="btn primary" type="submit" style="width:100%">Entrar</button>
-    <p class="err" id="l-err" ${msg ? "" : "hidden"}>${esc(msg || "")}</p>
+    <label class="sub" style="display:flex;gap:6px;align-items:center;justify-self:start;margin:0;min-height:44px"><input type="checkbox" id="l-show"> Mostrar clave</label>
+    <button class="btn primary" type="submit" style="width:100%;min-height:52px">Entrar</button>
+    <p class="err" id="l-err" role="alert" ${msg ? "" : "hidden"}>${esc(msg || "")}</p>
+    ${lideres.length ? `<button class="enlace" type="button" id="l-volver">${lider ? `No soy ${esc(lider.nombre)}` : "Volver a los nombres"}</button>` : ""}
     ${store.mode === "demo" ? `<div class="hint">Modo de prueba: <b>prueba-lider</b>, <b>prueba-pastor</b> o <b>prueba-admin</b>, clave prueba1234</div>` : ""}
   </form></div>`;
   $("#l-show").onchange = (e) => ($("#l-pass").type = e.target.checked ? "text" : "password");
-  setTimeout(() => $("#l-user").focus(), 30);
+  if ($("#l-volver")) $("#l-volver").onclick = () => loginNombres(lideres);
+  setTimeout(() => $(lider ? "#l-pass" : "#l-user")?.focus(), 30);
   $("#lf").onsubmit = async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Entrando…";
     try { me = await store.login($("#l-user").value, $("#l-pass").value); start(); }
-    catch (err) { $("#l-err").textContent = errMsg(err); $("#l-err").hidden = false; btn.disabled = false; btn.textContent = "Entrar"; }
+    catch (err) { $("#l-err").textContent = lider && err?.code === "bad-login" ? "Clave incorrecta. Inténtalo de nuevo." : errMsg(err); $("#l-err").hidden = false; btn.disabled = false; btn.textContent = "Entrar"; }
   };
+}
+
+// El administrador mantiene al día la lista pública de la entrada (solo escribe si algo cambió)
+async function syncEntrada(cells, users) {
+  try {
+    const nueva = listaEntrada(users || await store.users(), cells);
+    const actual = await store.entrada().catch(() => null);
+    if (JSON.stringify(nueva) !== JSON.stringify(actual)) await store.guardarEntrada(nueva);
+    return true;
+  } catch { return false; }
 }
 
 function showSetup() {
@@ -524,7 +575,8 @@ async function home() {
     box.appendChild(b);
   });
   if ($("#wa")) $("#wa").onclick = () => resumen(cells);
-  if (me.rol === "admin") { $("#newcell").onclick = () => cellForm(null); $("#users").onclick = usersView; $("#respaldo").onclick = () => descargarRespaldo(cells); $("#actividad").onclick = actividadView; }
+  if (me.rol === "admin") { $("#newcell").onclick = () => cellForm(null); $("#users").onclick = usersView; $("#respaldo").onclick = () => descargarRespaldo(cells); $("#actividad").onclick = actividadView;
+    syncEntrada(cells).then((ok) => { if (!ok && state.view === "home" && !$("#aviso-entrada")) $("#cells").insertAdjacentHTML("beforebegin", `<div class="notice" id="aviso-entrada"><span>No se pudo actualizar la lista de nombres de la entrada. Revisa las reglas de Firebase o tu conexión.</span></div>`); }); }
   let t;
   unwatch = store.watch(cells, () => { clearTimeout(t); t = setTimeout(() => { if (state.view === "home") { home(); toast("Nuevo reporte de un líder"); } }, 700); });
 }
@@ -713,6 +765,7 @@ async function usersView() {
   app.innerHTML = `<div class="empty"><div class="spinner"></div></div>`;
   let users, cells;
   try { [users, cells] = await Promise.all([store.users(), store.cells()]); } catch (e) { app.innerHTML = `<div class="empty"><strong>No se pudo cargar</strong>${esc(errMsg(e))}</div>`; return; }
+  syncEntrada(cells, users);
   const cname = (id) => cells.find((c) => c.id === id)?.nombre || "Sin célula";
   app.innerHTML = `<div><button class="back" id="back" type="button">‹ Células</button>
       <h2 style="margin-top:6px">Usuarios y claves</h2>
