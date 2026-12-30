@@ -790,7 +790,7 @@ function cellForm(c) {
   if (c) {
     const del = f.querySelector(".del");
     const b = document.createElement("button"); b.type = "button"; b.className = "btn danger"; b.textContent = "Borrar célula";
-    b.onclick = () => { del.innerHTML = `<div class="inline-confirm"><button type="button" class="btn danger">Sí, borrar todo</button><button type="button" class="btn">No</button></div>`;
+    b.onclick = () => { del.innerHTML = `<div class="inline-confirm"><span>¿Borrar esta célula? Ya no podrás ver a sus miembros ni sus reuniones.</span><button type="button" class="btn danger">Sí, borrar</button><button type="button" class="btn">No</button></div>`;
       const [y, n] = del.querySelectorAll("button");
       y.onclick = async () => { try { await store.deleteCell(c.id); entradaAlDia = false; close(); toast("Célula borrada"); home(); } catch (e) { err.textContent = errMsg(e); err.hidden = false; } };
       n.onclick = () => { del.textContent = ""; del.appendChild(b); }; };
@@ -808,7 +808,8 @@ function cellForm(c) {
 
 /* ---------- usuarios y claves (administrador) */
 /* ---------- actividad y seguridad (solo el administrador) */
-const TIPOS = { login_ok: "Entró", login_fallido: "Clave incorrecta", salida: "Salió", usuario_creado: "Creó usuario", usuario_editado: "Editó usuario", clave_cambiada: "Cambió clave", usuario_borrado: "Borró usuario", reunion_borrada: "Borró reunión", clase_borrada: "Borró clase", respaldo_pdf: "Descargó respaldo" };
+const TIPOS = { login_ok: "Entró", login_fallido: "Clave incorrecta", salida: "Salió", usuario_creado: "Creó usuario", usuario_editado: "Editó usuario", clave_cambiada: "Cambió clave", usuario_borrado: "Borró usuario", reunion_borrada: "Borró reunión", clase_borrada: "Borró clase", respaldo_pdf: "Descargó respaldo", servicio_borrado: "Borró servicio", cancion_borrada: "Borró canción" };
+const APPS = { discipulado: "Discipulado", alabanza: "Alabanza" };
 function alertas(ev) {
   const out = [], hora = 3600e3, now = Date.now();
   const fallos = {};
@@ -844,7 +845,7 @@ async function actividadView() {
   ev.forEach((e) => {
     const it = document.createElement("div"); it.className = "item";
     const bad = e.tipo === "login_fallido";
-    it.innerHTML = `<div class="grow"><b style="${bad ? "color:var(--no)" : ""}">${esc(TIPOS[e.tipo] || e.tipo)}</b> · ${esc(e.usuario || "—")}<small>${esc(fmt(e.cuando))} · ${esc(e.app === "discipulado" ? "Discipulado" : "Células")} · ${esc(disp(e.agente))}${e.detalle ? " · " + esc(e.detalle) : ""}</small></div>`;
+    it.innerHTML = `<div class="grow"><b style="${bad ? "color:var(--no)" : ""}">${esc(TIPOS[e.tipo] || e.tipo)}</b> · ${esc(e.usuario || "—")}<small>${esc(fmt(e.cuando))} · ${esc(APPS[e.app] || "Células")} · ${esc(disp(e.agente))}${e.detalle ? " · " + esc(e.detalle) : ""}</small></div>`;
     $("#alist").appendChild(it);
   });
 }
