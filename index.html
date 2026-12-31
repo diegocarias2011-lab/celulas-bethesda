@@ -310,7 +310,21 @@ const mayus = (t) => String(t || "").trim().replace(/\S+/g, (w, i) => (i && /^(y
 function cleanEntrada(l) {
   return (Array.isArray(l) ? l : []).filter((x) => x && USER_RE.test(String(x.usuario || ""))).map((x) => ({ usuario: String(x.usuario), nombre: mayus(x.nombre || x.usuario).slice(0, 60), celula: mayus(x.celula).slice(0, 80) })).sort(byName);
 }
-const listaEntrada = (users, cells) => cleanEntrada(users.filter((u) => u.rol === "lider" && cells.some((c) => c.id === u.celula)).map((u) => ({ usuario: u.usuario, nombre: u.nombre, celula: cells.find((c) => c.id === u.celula).nombre })));
+// Lista de salida: se muestra mientras no haya una guardada en la base de datos. Cuando entra el administrador, la guardada toma su lugar.
+const LIDERES_BASE = [
+  { usuario: "daniel", nombre: "Daniel Resinos", celula: "75 Tennyson Dr" },
+  { usuario: "eduardo", nombre: "Eduardo Escobar", celula: "1 Dogwood, Central Valley" },
+  { usuario: "jorge", nombre: "Jorge Flores", celula: "42 Buckberg Rd, Tomkins Cove" },
+  { usuario: "leonardo", nombre: "Leonardo Alarcón", celula: "1 Dogwood, Central Valley" },
+  { usuario: "omar", nombre: "Omar Mendoza", celula: "19 Locus At" },
+  { usuario: "roy", nombre: "Roy Escobar", celula: "4 Terrace Ct, Suffern" },
+  { usuario: "virginia", nombre: "Virginia Córdoba", celula: "32 Dwight Avenue, Spring Valley" },
+  { usuario: "william", nombre: "William Marroquín", celula: "3 Van Alstine Ave, Suffern" },
+];
+// Si solo cambian acentos, comas o mayúsculas, se conserva el texto bien escrito de la lista de salida
+const soloLetras = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+const bienEscrito = (usuario, campo, texto) => { const b = LIDERES_BASE.find((x) => x.usuario === usuario); return b && soloLetras(b[campo]) === soloLetras(texto) ? b[campo] : texto; };
+const listaEntrada = (users, cells) => cleanEntrada(users.filter((u) => u.rol === "lider" && cells.some((c) => c.id === u.celula)).map((u) => ({ usuario: u.usuario, nombre: bienEscrito(u.usuario, "nombre", u.nombre), celula: bienEscrito(u.usuario, "celula", cells.find((c) => c.id === u.celula).nombre) })));
 
 /* ------------------------------------------------------------------ datos: modo de prueba (este teléfono) */
 function demoStore() {
@@ -524,6 +538,7 @@ async function showLogin(msg) {
   app.innerHTML = `<div class="empty"><div class="spinner"></div>Cargando…</div>`;
   let lideres = [], u = null;
   try { lideres = await store.entrada(); } catch {}
+  if (!lideres.length && store.mode === "firebase") lideres = LIDERES_BASE;
   try { u = localStorage.getItem(RECUERDO); } catch {}
   const l = lideres.find((x) => x.usuario === u);
   if (l) loginClave(l, lideres, msg, true); else if (lideres.length && !msg) loginLista(lideres); else loginClave(null, lideres, msg);
