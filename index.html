@@ -397,16 +397,20 @@ function demoStore() {
 }
 
 /* ------------------------------------------------------------------ datos: Firebase (compartido entre todos) */
+// Ninguna consulta espera para siempre: si Firebase no contesta a tiempo, se avisa y se puede reintentar
+const plazo = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no({ code: "unavailable" }), ms); })]).finally(() => clearTimeout(t)); };
 async function firebaseStore(cfg) {
   const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
-  const [{ initializeApp }, A, F] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
+  const [{ initializeApp }, A, F0] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
+  // Sin internet, getDocs contesta "vacío" en vez de fallar: eso nunca se toma como que no hay datos
+  const F = { ...F0, getDoc: (r) => plazo(F0.getDoc(r), 12000), getDocs: async (q) => { const sn = await plazo(F0.getDocs(q), 12000); if (sn.metadata?.fromCache) throw { code: "unavailable" }; return sn; } };
   const fbApp = initializeApp(cfg);
   const auth = A.getAuth(fbApp);
   const db = F.getFirestore(fbApp);
-  await new Promise((res) => { const off = A.onAuthStateChanged(auth, () => { off(); res(); }); });
-  const ensureAnon = async () => { if (!auth.currentUser) await A.signInAnonymously(auth); return auth.currentUser.uid; };
+  await plazo(new Promise((res) => { const off = A.onAuthStateChanged(auth, () => { off(); res(); }); }), 10000);
+  const ensureAnon = async () => { if (!auth.currentUser) await plazo(A.signInAnonymously(auth), 12000); return auth.currentUser.uid; };
   const D = (...p) => F.doc(db, ...p);
-  let me = null;
+  let me = null, turno = 0;
   const asMe = (u, d) => ({ usuario: u, nombre: d.nombre || u, rol: d.rol, celula: d.celula || "" });
   const store = {
     mode: "firebase",
@@ -422,19 +426,22 @@ async function firebaseStore(cfg) {
       return store.login("admin", clave);
     },
     async login(usuario, clave) {
+      const mio = ++turno;
       const uid = await ensureAnon();
       const u = normUser(usuario);
       if (!USER_RE.test(u)) throw { code: "bad-login" };
       const hash = await hashOf(u, clave);
-      try { await F.setDoc(D("sesiones", uid), { usuario: u, hash, creado: F.serverTimestamp() }); }
+      try { await plazo(F.setDoc(D("sesiones", uid), { usuario: u, hash, creado: F.serverTimestamp() }), 15000); }
       catch (e) { if (String(e.code || "").includes("permission")) { await store.log("login_fallido", u); throw { code: "bad-login" }; } throw e; }
       const d = await F.getDoc(D("usuarios", u));
+      if (mio !== turno) throw { code: "unavailable" };
       me = asMe(u, d.data());
       await store.log("login_ok", u);
       return me;
     },
     async current() {
       if (!auth.currentUser) return null;
+      const mio = turno;
       try {
         const sd = await F.getDoc(D("sesiones", auth.currentUser.uid));
         if (!sd.exists()) return null;
@@ -444,16 +451,17 @@ async function firebaseStore(cfg) {
         const u = sd.data().usuario;
         const ud = await F.getDoc(D("usuarios", u));
         if (!ud.exists() || ud.data().hash !== sd.data().hash) return null;
+        if (mio !== turno) return null;
         me = asMe(u, ud.data());
         return me;
-      } catch { return null; }
+      } catch (e) { if (String(e?.code || "").includes("unavailable")) throw e; return null; }
     },
-    async signOut() { if (me) await store.log("salida", me.usuario); try { await F.deleteDoc(D("sesiones", auth.currentUser.uid)); } catch {} me = null; },
+    async signOut() { if (me) await store.log("salida", me.usuario); turno++; try { await plazo(F.deleteDoc(D("sesiones", auth.currentUser.uid)), 5000); } catch {} me = null; },
     // Registro de actividad (solo el administrador lo puede leer)
     async log(tipo, usuario, detalle = "") {
       try {
         await ensureAnon();
-        await F.addDoc(F.collection(db, "registro"), { tipo, usuario: String(usuario || "").slice(0, 40), app: "celulas", detalle: String(detalle || "").slice(0, 200), agente: String(navigator.userAgent || "").slice(0, 200), uid: auth.currentUser.uid, cuando: F.serverTimestamp() });
+        F.addDoc(F.collection(db, "registro"), { tipo, usuario: String(usuario || "").slice(0, 40), app: "celulas", detalle: String(detalle || "").slice(0, 200), agente: String(navigator.userAgent || "").slice(0, 200), uid: auth.currentUser.uid, cuando: F.serverTimestamp() }).catch(() => {});
       } catch {}
     },
     async actividad(n = 150) {
@@ -489,7 +497,7 @@ async function firebaseStore(cfg) {
     async saveMember(cid, m) { const { id, ...body } = m; if (id) await F.setDoc(D("celulas", cid, "miembros", id), body, { merge: true }); else await F.addDoc(F.collection(db, "celulas", cid, "miembros"), body); },
     async deleteMember(cid, id) { await F.deleteDoc(D("celulas", cid, "miembros", id)); },
     async meeting(cid, f) { const d = await F.getDoc(D("celulas", cid, "reuniones", f)); return d.exists() ? cleanMeeting(d.data()) : null; },
-    async saveMeeting(cid, f, data) { await F.setDoc(D("celulas", cid, "reuniones", f), data); },
+    async saveMeeting(cid, f, data) { try { await plazo(F.setDoc(D("celulas", cid, "reuniones", f), data), 20000); } catch (e) { throw e?.code === "unavailable" ? { code: "sin-confirmar" } : e; } },
     async deleteMeeting(cid, f) { await F.deleteDoc(D("celulas", cid, "reuniones", f)); await store.log("reunion_borrada", me ? me.usuario : "", cid + " " + f); },
     async meetings(cid, n = 30) { const sn = await F.getDocs(F.query(F.collection(db, "celulas", cid, "reuniones"), F.orderBy("fecha", "desc"), F.limit(n))); return sn.docs.map((d) => cleanMeeting(d.data())).filter(Boolean); },
     watch(cells, cb) {
@@ -515,26 +523,51 @@ function errMsg(e) {
   if (c === "bad-login") return "Usuario o clave incorrectos.";
   if (c === "exists") return "Ese usuario ya existe. Escoge otro nombre de usuario.";
   if (c.includes("permission-denied")) return "No tienes permiso para esto. Pide al administrador que revise tu usuario.";
-  if (c.includes("unavailable") || c.includes("network")) return "No hay conexión a internet. Inténtalo de nuevo.";
+  if (c === "sin-confirmar") return "Todavía no se confirma el guardado. Tus marcas siguen aquí: revisa tu internet y toca Guardar otra vez.";
+  if (c.includes("unavailable") || c.includes("network")) return "La conexión está lenta o no hay internet. Inténtalo de nuevo.";
   return "Algo salió mal. Inténtalo de nuevo.";
 }
 
+const ES_DEMO = !FIREBASE_CONFIG;
+const guardado = { leer(k) { try { return localStorage.getItem(k); } catch { return null; } }, poner(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+// Una sola conexión para toda la página. Si falla, el siguiente intento empieza de nuevo.
+let conexion = null;
+const conectar = () => plazo(conexion ||= (async () => { try { store = ES_DEMO ? demoStore() : await firebaseStore(FIREBASE_CONFIG); return store; } catch (e) { conexion = null; throw { code: "unavailable" }; } })(), 15000);
+// Aviso con botón para reintentar, en lugar de quedarse en "Cargando"
+function avisoCarga(el, titulo, e, fn) {
+  el.innerHTML = `<div class="empty"><strong>${esc(titulo)}</strong>${esc(errMsg(e))}<button class="btn primary" type="button" data-reintentar>Reintentar</button></div>`;
+  el.querySelector("[data-reintentar]").onclick = fn;
+}
+
 async function boot() {
-  try { store = FIREBASE_CONFIG ? await firebaseStore(FIREBASE_CONFIG) : demoStore(); }
-  catch { app.innerHTML = `<div class="empty"><strong>No se pudo conectar</strong>Revisa tu conexión a internet y vuelve a abrir la página.</div>`; return; }
-  $("#demo").hidden = store.mode !== "demo";
-  try { if (await store.needsSetup()) return showSetup(); } catch { app.innerHTML = `<div class="empty"><strong>No se pudo conectar</strong>Revisa que Firebase esté bien configurado (inicio de sesión anónimo activado).</div>`; return; }
-  me = await store.current();
+  $("#demo").hidden = !ES_DEMO;
+  if (ES_DEMO) await conectar();
+  // Quien ya salió (o nunca ha entrado) ve la lista al instante, sin esperar a Firebase
+  const dentro = guardado.leer("celulas-dentro");
+  if (!ES_DEMO && dentro !== "1") {
+    showLogin();
+    if (dentro === "0") return;
+    // Primera vez con esta versión: si todavía tenía la sesión abierta, pasa directo
+    try { await conectar(); const y = await store.current(); if (y && !me && !$("#l-pass")?.value) { me = y; start(); } } catch {}
+    return;
+  }
+  try { me = await plazo((async () => { await conectar(); return store.current(); })(), 12000); }
+  catch (e) {
+    avisoCarga(app, "No se pudo abrir", e, () => location.reload());
+    app.querySelector(".empty").insertAdjacentHTML("beforeend", `<button class="back" type="button" id="ir-entrada">Ir a la entrada</button>`);
+    $("#ir-entrada").onclick = () => showLogin();
+    return;
+  }
   if (!me) return showLogin();
   start();
 }
 
 function start() {
-  document.body.classList.remove("entrando");
+  document.body.classList.remove("entrando"); guardado.poner("celulas-dentro", "1");
   borradores.clear(); entradaAlDia = false;
   $("#who").hidden = false;
   $("#who-name").innerHTML = `<b>${esc(me.nombre)}</b><br>${esc(ROLES[me.rol] || "")}`;
-  $("#logout").onclick = async () => { stopWatch(); await store.signOut(); me = null; $("#who").hidden = true; showLogin(); };
+  $("#logout").onclick = async () => { stopWatch(); guardado.poner("celulas-dentro", "0"); await store.signOut(); me = null; $("#who").hidden = true; showLogin(); };
   state.tab = readOnly() ? "historial" : "asistencia";
   home();
 }
@@ -547,13 +580,24 @@ const inicial = (n) => esc([...String(n)][0] || "");
 async function showLogin(msg) {
   stopWatch(); savebar.hide();
   document.body.classList.add("entrando"); $("#l-pastor").hidden = true;
-  app.innerHTML = `<div class="empty"><div class="spinner"></div>Cargando…</div>`;
-  let lideres = [], u = null;
-  try { lideres = await store.entrada(); } catch {}
-  if (!lideres.length && store.mode === "firebase") lideres = LIDERES_BASE;
-  try { u = localStorage.getItem(RECUERDO); } catch {}
+  // La lista sale de inmediato (la última que vio este teléfono); Firebase la pone al día por detrás
+  let lideres = [];
+  if (ES_DEMO) lideres = await store.entrada();
+  else { try { lideres = cleanEntrada(JSON.parse(guardado.leer("celulas-lista"))); } catch {} if (!lideres.length) lideres = LIDERES_BASE; ponerAlDia(lideres); }
+  const u = guardado.leer(RECUERDO);
   const l = u === PASTOR.usuario ? PASTOR : lideres.find((x) => x.usuario === u);
   if (l) loginClave(l, lideres, msg, true); else if (lideres.length && !msg) loginLista(lideres); else loginClave(null, lideres, msg);
+}
+
+async function ponerAlDia(vista) {
+  try {
+    await conectar();
+    const nueva = await store.entrada();
+    if (!nueva.length) { if (await store.needsSetup() && !me) showSetup(); return; }
+    guardado.poner("celulas-lista", JSON.stringify(nueva));
+    const b = $("#l-buscar");
+    if (!me && b && !b.value && document.activeElement !== b && JSON.stringify(nueva) !== JSON.stringify(vista)) loginLista(nueva);
+  } catch {}
 }
 
 function loginLista(lideres) {
@@ -570,7 +614,7 @@ function loginLista(lideres) {
     app.querySelectorAll(".ent-persona").forEach((b) => (b.onclick = () => loginClave(lideres[Number(b.dataset.i)], lideres)));
   };
   $("#l-buscar").oninput = pintar;
-  $("#l-pastor").hidden = store.mode !== "firebase";
+  $("#l-pastor").hidden = ES_DEMO;
   $("#l-pastor").onclick = () => loginClave(PASTOR, lideres);
   $("#l-otro").onclick = () => loginClave(null, lideres);
   pintar();
@@ -589,18 +633,18 @@ function loginClave(l, lideres, msg, vuelve) {
       <button class="ent-entrar" type="submit">Entrar</button>
     </form>
     ${lideres.length ? `<button class="ent-enlace" type="button" id="l-volver">${l ? (nombre.includes(" y ") ? "No somos " : "No soy ") + (l === PASTOR ? "el pastor" : esc(nombre)) : "Volver a la lista"}</button>` : ""}
-    ${store.mode === "demo" ? `<div class="hint">Modo de prueba: <b>prueba-lider</b>, <b>prueba-pastor</b> o <b>prueba-admin</b>, clave prueba1234</div>` : ""}</div>`;
+    ${ES_DEMO ? `<div class="hint">Modo de prueba: <b>prueba-lider</b>, <b>prueba-pastor</b> o <b>prueba-admin</b>, clave prueba1234</div>` : ""}</div>`;
   const pass = $("#l-pass"), user = $("#l-user");
   $("#l-show").onclick = () => { const ver = pass.type === "password"; pass.type = ver ? "text" : "password"; $("#l-show").textContent = ver ? "Ocultar" : "Mostrar"; $("#l-show").setAttribute("aria-pressed", ver); pass.focus(); };
   if ($("#l-volver")) $("#l-volver").onclick = () => { if (l) recordar(null); loginLista(lideres); };
   setTimeout(() => { const x = l ? pass : user; if (x.isConnected) x.focus(); }, 30);
   $("#lf").onsubmit = async (e) => {
     e.preventDefault();
-    const btn = $(".ent-entrar"), falla = (t) => { $("#l-err").textContent = t; $("#l-err").hidden = false; btn.disabled = false; btn.textContent = "Entrar"; };
+    const btn = $(".ent-entrar"), falla = (t) => { if (!btn.isConnected) return; $("#l-err").textContent = t; $("#l-err").hidden = false; btn.disabled = false; btn.textContent = "Entrar"; };
     if (!user.value.trim()) { falla("Escribe tu usuario."); user.focus(); return; }
     if (!pass.value) { falla("Escribe tu clave."); pass.focus(); return; }
     btn.disabled = true; btn.textContent = "Entrando…";
-    try { me = await store.login(user.value, pass.value); recordar(l ? l.usuario : null); start(); }
+    try { await conectar(); me = await store.login(user.value, pass.value); recordar(l ? l.usuario : null); start(); }
     catch (err) { falla(l && err?.code === "bad-login" ? "La clave no es correcta. Inténtalo de nuevo." : errMsg(err)); }
   };
 }
@@ -644,7 +688,10 @@ async function home() {
   state.view = "home"; savebar.hide();
   app.innerHTML = `<div class="empty"><div class="spinner"></div>Cargando células…</div>`;
   let cells;
-  try { cells = await store.cells(); } catch (e) { app.innerHTML = `<div class="empty"><strong>No se pudieron cargar las células</strong>${esc(errMsg(e))}</div>`; return; }
+  const sigo = () => me && state.view === "home";
+  const fallo = (e) => { if (sigo()) avisoCarga(app, "No se pudieron cargar las células", e, home); };
+  try { cells = await store.cells(); } catch (e) { return fallo(e); }
+  if (!sigo()) return;
   if (me.rol === "lider") {
     if (!cells.length) { app.innerHTML = `<div class="empty"><strong>Tu usuario no tiene una célula asignada</strong>Pide al administrador que te asigne tu célula.</div>`; return; }
     state.single = true; return openCell(cells[0]);
@@ -663,8 +710,14 @@ async function home() {
     }
   }
   const ws = weekStartISO();
-  const last = await Promise.all(cells.map((c) => store.meetings(c.id, 1).then((r) => (r[0] && r[0].fecha >= ws ? r[0] : null)).catch(() => null)));
-  const nMem = await Promise.all(cells.map((c) => store.members(c.id).then((r) => r.length).catch(() => 0)));
+  let last, nMem;
+  try {
+    [last, nMem] = await Promise.all([
+      Promise.all(cells.map((c) => store.meetings(c.id, 1).then((r) => (r[0] && r[0].fecha >= ws ? r[0] : null)))),
+      Promise.all(cells.map((c) => store.members(c.id).then((r) => r.length))),
+    ]);
+  } catch (e) { return fallo(e); }
+  if (!sigo()) return;
   const totP = last.reduce((s, m) => s + (m?.presentes || 0), 0);
   const totI = last.reduce((s, m) => s + (m?.invitados || 0), 0);
   const totM = nMem.reduce((s, n) => s + n, 0);
@@ -986,11 +1039,12 @@ async function render() {
   if ($("#back")) $("#back").onclick = home;
   if ($("#editcell")) $("#editcell").onclick = () => cellForm(c);
   app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { state.tab = b.dataset.tab; render(); }));
+  const pane = $("#pane");
   try {
     if (state.tab === "asistencia") await (readOnly() ? paneVer() : paneAsistencia());
     else if (state.tab === "miembros") await (readOnly() ? paneVerMiembros() : paneMiembros());
     else await paneHistorial();
-  } catch (e) { $("#pane").innerHTML = `<div class="empty"><strong>No se pudo cargar</strong>${esc(errMsg(e))}</div>`; }
+  } catch (e) { avisoCarga(pane, "No se pudo cargar", e, render); }
 }
 
 /* pastor: ver una reunión sin poder cambiarla */
