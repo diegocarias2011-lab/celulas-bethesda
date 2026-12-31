@@ -162,6 +162,12 @@ a.btn { text-decoration: none; } a.btn:not(.wa) { color: var(--fg); }
 .ent-buscar::placeholder { color: var(--muted); opacity: 1; }
 .ent-lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); }
 .ent-lista li + li { border-top: 1px solid var(--line); }
+.ent-pastor { display: none; }
+.entrando .ent-pastor { display: inline-flex; align-items: center; gap: 7px; flex: none; align-self: flex-start; margin-left: auto; min-height: 40px; padding: 6px 15px 6px 11px; border: 1px solid #f7e2a4; border-radius: 99px; background: linear-gradient(180deg, #f3d685, #d9ac42); color: #1c2747; font-size: .92rem; font-weight: 700; box-shadow: 0 2px 8px rgba(4,14,40,.28); cursor: pointer; }
+.entrando .ent-pastor[hidden] { display: none; }
+.entrando .ent-pastor:hover { background: linear-gradient(180deg, #f8e09a, #e2b84f); }
+.ent-pastor svg { width: 18px; height: 18px; flex: none; }
+@media (max-width: 480px) { .entrando .ent-pastor { min-height: 36px; padding: 5px 10px 5px 7px; gap: 4px; font-size: .84rem; } .ent-pastor svg { width: 15px; height: 15px; } }
 .ent-persona { width: 100%; min-height: 72px; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 0; background: none; text-align: left; cursor: pointer; }
 .ent-persona:hover { background: color-mix(in srgb, var(--ent-av) 45%, var(--surface)); }
 .ent-persona:focus-visible { outline-offset: -3px; border-radius: 14px; }
@@ -183,6 +189,8 @@ a.btn { text-decoration: none; } a.btn:not(.wa) { color: var(--fg); }
 .ent-entrar { min-height: 56px; border: 0; border-radius: 12px; background: var(--navy-2); color: #fff; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
 .ent-entrar:disabled { opacity: .7; cursor: default; }
 .ent-enlace { justify-self: center; min-height: 48px; padding: 8px 14px; border: 0; background: none; color: var(--ent-link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ent-admin { min-height: 44px; font-size: .85rem; font-weight: 500; color: var(--muted); text-decoration: none; }
+.ent-admin:hover { text-decoration: underline; }
 .ent-error { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--no-bg); color: var(--no); font-weight: 600; }
 @media (min-width: 900px) {
   .entrando { display: grid; grid-template-columns: minmax(360px, 5fr) 7fr; grid-template-rows: auto 1fr; }
@@ -193,6 +201,7 @@ a.btn { text-decoration: none; } a.btn:not(.wa) { color: var(--fg); }
   .entrando .top p { font-size: 1.05rem; margin-top: 8px; }
   .entrando .verso { display: block; margin: 0; max-width: 34ch; font: italic 500 1.12rem/1.6 var(--f-display); color: #e6eefb; }
   .entrando .verso cite { display: block; margin-top: 8px; font: 600 .92rem var(--f-body); color: #f0cf7e; }
+  .entrando .ent-pastor { position: absolute; top: 24px; right: 28px; border-color: #c4962f; }
   .entrando .demo { grid-column: 2; grid-row: 1; }
   .entrando main { grid-column: 2; grid-row: 2; display: grid; align-content: center; }
   .entrando main .wrap { width: 100%; padding-block: 48px; }
@@ -209,6 +218,7 @@ a.btn { text-decoration: none; } a.btn:not(.wa) { color: var(--fg); }
     </div>
     <blockquote class="verso">“Y perseverando unánimes cada día en el templo, y partiendo el pan en las casas...”<cite>Hechos 2:46</cite></blockquote>
     <div class="who" id="who" hidden><div id="who-name"></div><button id="logout" type="button">Salir</button></div>
+    <button class="ent-pastor" id="l-pastor" type="button" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="6.5" r="3.5"/><path d="M3.5 17c.6-3.4 3.2-5 6.500-5s5.900 1.600 6.500 5"/></svg>Pastor</button>
   </div>
 </header>
 <div class="demo" id="demo" hidden><div class="wrap"><b>Modo de prueba.</b> Lo que guardes aquí se queda solo en este teléfono. Cuando conectes Firebase, todos compartirán los mismos datos.</div></div>
@@ -321,6 +331,8 @@ const LIDERES_BASE = [
   { usuario: "virginia", nombre: "Virginia Córdoba", celula: "32 Dwight Avenue, Spring Valley" },
   { usuario: "william", nombre: "William Marroquín", celula: "3 Van Alstine Ave, Suffern" },
 ];
+// Botón del pastor, en la esquina de arriba. Si cambia su usuario en "Usuarios y claves", hay que cambiarlo aquí también.
+const PASTOR = { usuario: "nery", nombre: "Pastor Nery", celula: "Todas las células" };
 // Si solo cambian acentos, comas o mayúsculas, se conserva el texto bien escrito de la lista de salida
 const soloLetras = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
 const bienEscrito = (usuario, campo, texto) => { const b = LIDERES_BASE.find((x) => x.usuario === usuario); return b && soloLetras(b[campo]) === soloLetras(texto) ? b[campo] : texto; };
@@ -534,13 +546,13 @@ const sinAcentos = (t) => String(t || "").toLowerCase().normalize("NFD").replace
 const inicial = (n) => esc([...String(n)][0] || "");
 async function showLogin(msg) {
   stopWatch(); savebar.hide();
-  document.body.classList.add("entrando");
+  document.body.classList.add("entrando"); $("#l-pastor").hidden = true;
   app.innerHTML = `<div class="empty"><div class="spinner"></div>Cargando…</div>`;
   let lideres = [], u = null;
   try { lideres = await store.entrada(); } catch {}
   if (!lideres.length && store.mode === "firebase") lideres = LIDERES_BASE;
   try { u = localStorage.getItem(RECUERDO); } catch {}
-  const l = lideres.find((x) => x.usuario === u);
+  const l = u === PASTOR.usuario ? PASTOR : lideres.find((x) => x.usuario === u);
   if (l) loginClave(l, lideres, msg, true); else if (lideres.length && !msg) loginLista(lideres); else loginClave(null, lideres, msg);
 }
 
@@ -549,7 +561,7 @@ function loginLista(lideres) {
     <div><h2>¿Quién eres?</h2><p class="sub">Toca tu nombre para entrar.</p></div>
     <input class="ent-buscar" id="l-buscar" type="search" autocomplete="off" aria-label="Buscar tu nombre o tu célula" placeholder="Buscar tu nombre o tu célula">
     <div id="l-res"></div>
-    <button class="ent-enlace" type="button" id="l-otro">Soy pastor o administrador</button></div>`;
+    <button class="ent-enlace ent-admin" type="button" id="l-otro">Administrador</button></div>`;
   const pintar = () => {
     const q = sinAcentos($("#l-buscar").value), xs = lideres.filter((l) => sinAcentos(l.nombre + " " + l.celula).includes(q));
     $("#l-res").innerHTML = xs.length
@@ -558,22 +570,25 @@ function loginLista(lideres) {
     app.querySelectorAll(".ent-persona").forEach((b) => (b.onclick = () => loginClave(lideres[Number(b.dataset.i)], lideres)));
   };
   $("#l-buscar").oninput = pintar;
+  $("#l-pastor").hidden = store.mode !== "firebase";
+  $("#l-pastor").onclick = () => loginClave(PASTOR, lideres);
   $("#l-otro").onclick = () => loginClave(null, lideres);
   pintar();
 }
 
 function loginClave(l, lideres, msg, vuelve) {
-  const nombre = l ? l.nombre.split(/ (?:y|&) /).map((n) => n.split(" ")[0]).join(" y ") : "";
+  $("#l-pastor").hidden = true;
+  const nombre = l === PASTOR ? l.nombre : l ? l.nombre.split(/ (?:y|&) /).map((n) => n.split(" ")[0]).join(" y ") : "";
   app.innerHTML = `<div class="ent">
     ${l ? `<div class="ent-quien"><i class="ent-av" aria-hidden="true">${inicial(l.nombre)}</i><div><h2>${vuelve ? "Hola de nuevo" : "Hola"}, ${esc(nombre)}</h2><p class="sub">${esc(l.celula)}</p></div></div>`
-        : `<div><h2>${lideres.length ? "Pastor o administrador" : "Entrar"}</h2><p class="sub">Escribe tu usuario y tu clave.</p></div>`}
+        : `<div><h2>${lideres.length ? "Administrador" : "Entrar"}</h2><p class="sub">Escribe tu usuario y tu clave.</p></div>`}
     <form id="lf" novalidate>
       ${l ? `<input id="l-user" type="text" autocomplete="username" value="${esc(l.usuario)}" readonly hidden>` : `<div class="ent-campo"><label for="l-user">Usuario</label><input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false"></div>`}
       <div class="ent-campo"><label for="l-pass">Tu clave</label><div class="ent-clave"><input id="l-pass" type="password" autocomplete="current-password" aria-describedby="l-err"><button type="button" id="l-show" aria-pressed="false">Mostrar</button></div></div>
       <p class="ent-error" id="l-err" role="alert" ${msg ? "" : "hidden"}>${esc(msg || "")}</p>
       <button class="ent-entrar" type="submit">Entrar</button>
     </form>
-    ${lideres.length ? `<button class="ent-enlace" type="button" id="l-volver">${l ? (nombre.includes(" y ") ? "No somos " : "No soy ") + esc(nombre) : "Volver a la lista"}</button>` : ""}
+    ${lideres.length ? `<button class="ent-enlace" type="button" id="l-volver">${l ? (nombre.includes(" y ") ? "No somos " : "No soy ") + (l === PASTOR ? "el pastor" : esc(nombre)) : "Volver a la lista"}</button>` : ""}
     ${store.mode === "demo" ? `<div class="hint">Modo de prueba: <b>prueba-lider</b>, <b>prueba-pastor</b> o <b>prueba-admin</b>, clave prueba1234</div>` : ""}</div>`;
   const pass = $("#l-pass"), user = $("#l-user");
   $("#l-show").onclick = () => { const ver = pass.type === "password"; pass.type = ver ? "text" : "password"; $("#l-show").textContent = ver ? "Ocultar" : "Mostrar"; $("#l-show").setAttribute("aria-pressed", ver); pass.focus(); };
